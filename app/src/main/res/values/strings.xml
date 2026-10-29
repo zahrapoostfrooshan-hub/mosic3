@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Persian is the default language. -->
+<resources>
+    <string name="app_name">موزیک پلیر</string>
+
+    <string name="nav_home">خانه</string>
+    <string name="nav_library">کتابخانه</string>
+    <string name="nav_playlists">پلی‌لیست‌ها</string>
+    <string name="nav_search">جستجو</string>
+
+    <string name="home_welcome">خوش آمدید</string>
+    <string name="home_subtitle">امروز با چه موزیکی همراه شویم؟</string>
+    <string name="home_banner_title">پخش تصادفی</string>
+    <string name="home_banner_subtitle">همهٔ آهنگ‌های شما، با یک لمس</string>
+    <string name="section_recent">اخیراً پخش شده</string>
+    <string name="section_added">تازه اضافه‌شده</string>
+    <string name="section_favorites">علاقه‌مندی‌ها</string>
+    <string name="section_playlists">پلی‌لیست‌های شما</string>
+
+    <string name="library_title">کتابخانهٔ موسیقی</string>
+    <string name="tracks_count">%1$d آهنگ</string>
+    <string name="sort_recent">جدیدترین</string>
+    <string name="sort_title">نام آهنگ</string>
+    <string name="sort_artist">هنرمند</string>
+    <string name="sort_album">آلبوم</string>
+
+    <string name="search_hint">جستجوی آهنگ، هنرمند و آلبوم</string>
+    <string name="search_songs">آهنگ‌ها</string>
+    <string name="search_artists">هنرمندان</string>
+    <string name="search_albums">آلبوم‌ها</string>
+    <string name="search_empty_title">نتیجه‌ای پیدا نشد</string>
+    <string name="search_empty_msg">عبارت دیگری را امتحان کنید</string>
+    <string name="search_idle_title">جستجو در موسیقی‌های شما</string>
+    <string name="search_idle_msg">نام آهنگ، هنرمند یا آلبوم را بنویسید</string>
+    <string name="clear">پاک کردن</string>
+
+    <string name="now_playing">در حال پخش</string>
+    <string name="up_next">صف پخش</string>
+    <string name="play">پخش</string>
+    <string name="pause">توقف</string>
+    <string name="next">آهنگ بعدی</string>
+    <string name="previous">آهنگ قبلی</string>
+    <string name="shuffle_on">پخش تصادفی روشن است</string>
+    <string name="shuffle_off">پخش تصادفی خاموش است</string>
+    <string name="repeat_off">تکرار خاموش است</string>
+    <string name="repeat_all">تکرار همه</string>
+    <string name="repeat_one">تکرار یک آهنگ</string>
+    <string name="favorite_add">افزودن به علاقه‌مندی‌ها</string>
+    <string name="favorite_remove">حذف از علاقه‌مندی‌ها</string>
+    <string name="more_options">گزینه‌های بیشتر</string>
+    <string name="close">بستن</string>
+    <string name="back">بازگشت</string>
+    <string name="delete">حذف</string>
+    <string name="cancel">انصراف</string>
+    <string name="remove_from_queue">حذف از صف</string>
+    <string name="mini_player_open">باز کردن پخش‌کننده</string>
+
+    <string name="playlists_title">پلی‌لیست‌ها</string>
+    <string name="favorites_playlist">علاقه‌مندی‌ها</string>
+    <string name="playlist_new">پلی‌لیست جدید</string>
+    <string name="playlist_name">نام پلی‌لیست</string>
+    <string name="playlist_create">ساخت</string>
+    <string name="playlist_delete_title">حذف پلی‌لیست؟</string>
+    <string name="playlist_delete_msg">پلی‌لیست «%1$s» حذف می‌شود. آهنگ‌ها از دستگاه پاک نمی‌شوند.</string>
+    <string name="playlists_empty_title">هنوز پلی‌لیستی ندارید</string>
+    <string name="playlists_empty_msg">یک پلی‌لیست بسازید و آهنگ‌های موردعلاقه‌تان را کنار هم جمع کنید</string>
+    <string name="playlist_empty_title">این فهرست خالی است</string>
+    <string name="playlist_empty_msg">از منوی هر آهنگ می‌توانید آن را اضافه کنید</string>
+    <string name="play_all">پخش همه</string>
+    <string name="shuffle_play">پخش تصادفی</string>
+    <string name="menu_play_next">پخش بعدی</string>
+    <string name="menu_add_queue">افزودن به صف</string>
+    <string name="menu_add_playlist">افزودن به پلی‌لیست</string>
+    <string name="menu_remove_playlist">حذف از این پلی‌لیست</string>
+    <string name="added_to_playlist">به پلی‌لیست اضافه شد</string>
+    <string name="added_to_queue">به صف پخش اضافه شد</string>
+
+    <string name="empty_library_title">کتابخانه خالی است</string>
+    <string name="empty_library_msg">هیچ فایل صوتی روی دستگاه پیدا نشد. موزیک اضافه کنید و دوباره اسکن کنید.</string>
+    <string name="scan_again">اسکن دوباره</string>
+    <string name="permission_title">دسترسی به موسیقی</string>
+    <string name="permission_msg">برای نمایش و پخش آهنگ‌های دستگاه، اجازهٔ دسترسی به فایل‌های صوتی لازم است. فایل‌های شما هرگز آپلود نمی‌شوند.</string>
+    <string name="permission_grant">اعطای دسترسی</string>
+    <string name="scanning">در حال اسکن…</string>
+    <string name="scan_failed">اسکن ناموفق بود</string>
+    <string name="scan_result">%1$d آهنگ پیدا شد</string>
+    <string name="playback_error">این فایل پخش نشد؛ ممکن است خراب یا پشتیبانی‌نشده باشد.</string>
+    <string name="unknown_artist">هنرمند ناشناس</string>
+    <string name="unknown_album">آلبوم ناشناس</string>
+
+    <string name="settings_title">تنظیمات</string>
+    <string name="settings_language">زبان</string>
+    <string name="language_fa">فارسی</string>
+    <string name="language_en">English</string>
+    <string name="settings_theme">پوسته</string>
+    <string name="theme_dark">تیره</string>
+    <string name="theme_light">روشن</string>
+    <string name="theme_system">سیستم</string>
+    <string name="settings_audio">پخش موسیقی</string>
+    <string name="pause_on_unplug">توقف با جداشدن هدفون</string>
+    <string name="pause_on_unplug_desc">از دفعهٔ بعدی که سرویس پخش شروع شود اعمال می‌شود</string>
+    <string name="settings_library">اسکن کتابخانه</string>
+    <string name="skip_short">نادیده گرفتن فایل‌های کوتاه</string>
+    <string name="short_off">غیرفعال</string>
+    <string name="seconds_value">%1$d ثانیه</string>
+    <string name="settings_about">دربارهٔ برنامه</string>
+    <string name="about_version">نسخه %1$s</string>
+    <string name="about_privacy">بدون تبلیغات. فایل‌های موسیقی شما هرگز از دستگاه خارج نمی‌شوند.</string>
+
+    <!-- Phase 2 -->
+    <string name="queue_title">صف پخش</string>
+    <string name="queue_open">نمایش صف پخش</string>
+    <string name="queue_clear">پاک کردن صف</string>
+    <string name="queue_clear_title">صف پخش پاک شود؟</string>
+    <string name="queue_clear_msg">همهٔ آهنگ‌های صف حذف می‌شوند و پخش متوقف می‌شود.</string>
+    <string name="queue_empty_title">صف پخش خالی است</string>
+    <string name="queue_empty_msg">آهنگی را پخش کنید تا اینجا نمایش داده شود</string>
+    <string name="queue_move_up">انتقال به بالا</string>
+    <string name="queue_move_down">انتقال به پایین</string>
+    <string name="queue_shuffle_note">در حالت پخش تصادفی، ترتیب واقعی پخش با ترتیب این فهرست فرق دارد.</string>
+
+    <string name="eq_title">اکولایزر</string>
+    <string name="eq_open">باز کردن اکولایزر</string>
+    <string name="eq_settings_desc">تنظیم باندهای فرکانس و تقویت باس</string>
+    <string name="eq_enable">فعال‌سازی اکولایزر</string>
+    <string name="eq_presets">پریست‌ها</string>
+    <string name="eq_presets_unavailable">این دستگاه باندهای کافی برای پریست‌ها ندارد.</string>
+    <string name="eq_bands">باندهای فرکانس</string>
+    <string name="eq_reset">بازنشانی</string>
+    <string name="eq_unsupported_title">اکولایزر در این دستگاه در دسترس نیست</string>
+    <string name="eq_unsupported_msg">این گوشی افکت اکولایزر را برای پخش‌کنندهٔ برنامه ارائه نمی‌کند. پخش موسیقی بدون مشکل ادامه دارد.</string>
+    <string name="eq_not_ready">پخش‌کننده هنوز آماده نیست. چند لحظه بعد دوباره باز کنید.</string>
+    <string name="eq_device_note">نتیجهٔ افکت‌های صوتی به سخت‌افزار و نرم‌افزار هر دستگاه بستگی دارد.</string>
+    <string name="preset_normal">عادی</string>
+    <string name="preset_bass_boost">تقویت باس</string>
+    <string name="preset_treble_boost">تقویت زیر</string>
+    <string name="preset_vocal">صدا (وکال)</string>
+    <string name="preset_classical">کلاسیک</string>
+    <string name="preset_rock">راک</string>
+    <string name="preset_pop">پاپ</string>
+    <string name="preset_custom">سفارشی</string>
+    <string name="freq_hz">%1$s هرتز</string>
+    <string name="freq_khz">%1$s کیلوهرتز</string>
+    <string name="db_value">%1$s دسی‌بل</string>
+    <string name="band_slider_desc">باند %1$s</string>
+    <string name="bass_title">تقویت باس</string>
+    <string name="bass_enable">فعال‌سازی تقویت باس</string>
+    <string name="bass_strength">شدت باس</string>
+    <string name="bass_unsupported">تقویت باس در این دستگاه پشتیبانی نمی‌شود.</string>
+    <string name="bass_fixed">این دستگاه تنظیم شدت را پشتیبانی نمی‌کند؛ فقط روشن یا خاموش.</string>
+    <string name="percent_value">%1$d٪</string>
+
+    <string name="viz_title">تصویرساز صدا</string>
+    <string name="viz_bars">ستونی</string>
+    <string name="viz_circle">دایره‌ای</string>
+    <string name="viz_off">خاموش</string>
+    <string name="viz_live">طیف زندهٔ صدا</string>
+    <string name="viz_decorative">انیمیشن تزئینی؛ نمایندهٔ واقعی صدا نیست</string>
+    <string name="viz_enable_real">فعال‌سازی طیف واقعی</string>
+    <string name="viz_permission_note">میکروفون ضبط نمی‌شود؛ فقط خروجی خود برنامه تحلیل می‌شود و هیچ داده‌ای ارسال نمی‌شود.</string>
+    <string name="viz_unavailable">تصویرساز صدا در این دستگاه در دسترس نیست؛ انیمیشن تزئینی نمایش داده می‌شود.</string>
+    <string name="settings_visual">نمایش و انیمیشن</string>
+    <string name="anim_title">انیمیشن‌ها</string>
+    <string name="anim_desc">حرکت و درخشش در صفحهٔ پخش</string>
+
+    <string name="playlist_rename">تغییر نام پلی‌لیست</string>
+    <string name="playlist_save">ذخیره</string>
+    <string name="sort_added">ترتیب افزودن</string>
+    <string name="sort_duration">مدت</string>
+    <string name="count_and_duration">%1$s · %2$s</string>
+    <string name="duration_min">%1$d دقیقه</string>
+    <string name="duration_hm">%1$d ساعت و %2$d دقیقه</string>
+</resources>
