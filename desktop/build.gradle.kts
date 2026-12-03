@@ -5,12 +5,6 @@ plugins {
 
 group = "ir.musicplayer"
 version = "1.0.0"
-
-repositories {
-    google()
-    mavenCentral()
-}
-
 dependencies {
     implementation(compose.desktop.currentOs)
     implementation("com.googlecode.soundlibs:mp3spi:1.9.5.4")
