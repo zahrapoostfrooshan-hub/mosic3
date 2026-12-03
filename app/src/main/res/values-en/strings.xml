@@ -127,9 +127,9 @@
     <string name="eq_bands">Frequency bands</string>
     <string name="eq_reset">Reset</string>
     <string name="eq_unsupported_title">Equalizer is not available on this device</string>
-    <string name="eq_unsupported_msg">This phone does not offer the equalizer effect for the app&apos;s player. Music playback is not affected.</string>
+    <string name="eq_unsupported_msg">This phone does not provide an equalizer effect for the app player. Music playback is not affected.</string>
     <string name="eq_not_ready">The player is not ready yet. Please open this again in a moment.</string>
-    <string name="eq_device_note">Audio effects depend on each device&apos;s hardware and software.</string>
+    <string name="eq_device_note">Audio effects depend on the hardware and software of each device.</string>
     <string name="preset_normal">Normal</string>
     <string name="preset_bass_boost">Bass boost</string>
     <string name="preset_treble_boost">Treble boost</string>
@@ -156,7 +156,7 @@
     <string name="viz_live">Live audio spectrum</string>
     <string name="viz_decorative">Decorative animation, not real audio</string>
     <string name="viz_enable_real">Enable real spectrum</string>
-    <string name="viz_permission_note">The microphone is not recorded; only the app&apos;s own output is analysed and nothing is sent anywhere.</string>
+    <string name="viz_permission_note">The microphone is not recorded. Only the app output is analysed, and no data is sent anywhere.</string>
     <string name="viz_unavailable">The visualizer is not available on this device; a decorative animation is shown.</string>
     <string name="settings_visual">Display and animation</string>
     <string name="anim_title">Animations</string>
