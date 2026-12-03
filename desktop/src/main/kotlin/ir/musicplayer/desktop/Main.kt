@@ -23,11 +23,25 @@ import java.io.File
 import java.util.prefs.Preferences
 import javax.sound.sampled.*
 
-private val bg = Color(0xFF090D18)
-private val panel = Color(0xFF121A2B)
-private val muted = Color(0xFF8793AA)
-private val cyan = Color(0xFF36E0D0)
-private val violet = Color(0xFF9274FF)
+private var bg by mutableStateOf(Color(0xFF090D18))
+private var panel by mutableStateOf(Color(0xFF121A2B))
+private var muted by mutableStateOf(Color(0xFF9AA8BD))
+private var cyan by mutableStateOf(Color(0xFF62E6D5))
+private var violet by mutableStateOf(Color(0xFF9B83FF))
+private var surface2 by mutableStateOf(Color(0xFF1B2940))
+
+private data class NovaPalette(val bg: Color, val panel: Color, val muted: Color, val accent: Color, val secondary: Color, val surface: Color)
+private val palettes = linkedMapOf(
+    "نئون اقیانوسی" to NovaPalette(Color(0xFF080D18), Color(0xFF111C2E), Color(0xFF91A2BA), Color(0xFF54E5D2), Color(0xFF8C7BFF), Color(0xFF1C2C43)),
+    "بنفش کهکشانی" to NovaPalette(Color(0xFF100B1D), Color(0xFF211632), Color(0xFFB4A5C9), Color(0xFFC18AFF), Color(0xFF6D8DFF), Color(0xFF332247)),
+    "مشکی مینیمال" to NovaPalette(Color(0xFF101010), Color(0xFF1B1B1B), Color(0xFFAAAAAA), Color(0xFFF1F1F1), Color(0xFF8D8D8D), Color(0xFF292929)),
+    "سبز زمردی" to NovaPalette(Color(0xFF071510), Color(0xFF10251D), Color(0xFF9BB9AA), Color(0xFF62D69A), Color(0xFFB5D96C), Color(0xFF1B382B)),
+    "روشن و برفی" to NovaPalette(Color(0xFFF1F4FA), Color(0xFFFFFFFF), Color(0xFF64748B), Color(0xFF246BCE), Color(0xFF7655C8), Color(0xFFE5ECF5))
+)
+private fun applyPalette(name: String) {
+    val p = palettes[name] ?: palettes.values.first()
+    bg = p.bg; panel = p.panel; muted = p.muted; cyan = p.accent; violet = p.secondary; surface2 = p.surface
+}
 
 data class Track(val file: File) {
     val title: String get() = file.nameWithoutExtension
@@ -114,9 +128,13 @@ private fun NovaApp() {
     var query by remember { mutableStateOf("") }
     var tab by remember { mutableStateOf("همه آهنگ‌ها") }
     var folder by remember { mutableStateOf("هنوز پوشه‌ای انتخاب نشده") }
+    var themeName by remember { mutableStateOf("نئون اقیانوسی") }
+    var showThemes by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         favorites.addAll(prefs.get("favorites", "").split("|").filter { it.isNotBlank() })
+        themeName = prefs.get("theme", "نئون اقیانوسی")
+        applyPalette(themeName)
     }
     LaunchedEffect(player) {
         while (true) { player.tick(); delay(350) }
@@ -141,7 +159,7 @@ private fun NovaApp() {
         (t.title.contains(query, true) || t.artist.contains(query, true))
     }
 
-    Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(bg, Color(0xFF11152A), bg)))) {
+    Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(bg, surface2, bg)))) {
         Row(Modifier.fillMaxSize().padding(22.dp), horizontalArrangement = Arrangement.spacedBy(18.dp)) {
             Column(Modifier.width(220.dp).fillMaxHeight().clip(RoundedCornerShape(24.dp)).background(panel).padding(20.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -149,7 +167,7 @@ private fun NovaApp() {
                         Text("N", color = bg, fontSize = 25.sp, fontWeight = FontWeight.Black)
                     }
                     Column {
-                        Text("NOVA", color = Color.White, fontWeight = FontWeight.Black, fontSize = 20.sp)
+                        Text("NOVA", color = if (themeName == "روشن و برفی") Color(0xFF172033) else Color.White, fontWeight = FontWeight.Black, fontSize = 20.sp)
                         Text("MUSIC PLAYER", color = muted, fontSize = 9.sp, letterSpacing = 2.sp)
                     }
                 }
@@ -158,7 +176,7 @@ private fun NovaApp() {
                 Spacer(Modifier.height(12.dp))
                 listOf("همه آهنگ‌ها", "علاقه‌مندی‌ها").forEach { item ->
                     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
-                        .background(if (tab == item) Color(0xFF243247) else Color.Transparent)
+                        .background(if (tab == item) surface2 else Color.Transparent)
                         .clickable { tab = item }.padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(if (item == "همه آهنگ‌ها") "♫" else "♡", color = cyan, fontSize = 19.sp)
                         Spacer(Modifier.width(12.dp))
@@ -170,20 +188,27 @@ private fun NovaApp() {
                 Text("پوشه موسیقی", color = muted, fontSize = 11.sp)
                 Text(folder, color = Color.White, fontSize = 10.sp, maxLines = 3)
                 Spacer(Modifier.height(12.dp))
-                Button(onClick = ::chooseFolder, colors = ButtonDefaults.buttonColors(backgroundColor = cyan, contentColor = bg),
+                Button(onClick = ::chooseFolder, colors = ButtonDefaults.buttonColors(backgroundColor = cyan, contentColor = if (themeName == "روشن و برفی") Color.White else bg),
                     shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) { Text("＋ افزودن پوشه", fontWeight = FontWeight.Bold) }
             }
 
             Column(Modifier.weight(1f).fillMaxHeight()) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("کتابخانه موسیقی", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold)
-                        Text("موسیقی‌هایت را در یک فضای تازه تجربه کن", color = muted, fontSize = 12.sp)
+                        Text("کتابخانه موسیقی", color = if (themeName == "روشن و برفی") Color(0xFF172033) else Color.White, fontSize = 29.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("تمام موسیقی‌ها، با حال‌وهوای دلخواه تو", color = muted, fontSize = 12.sp)
                     }
+                    Box {
+                        OutlinedButton(onClick = { showThemes = true }, shape = RoundedCornerShape(14.dp), border = BorderStroke(1.dp, cyan)) { Text("◈  پوسته: $themeName", color = cyan, fontSize = 11.sp) }
+                        DropdownMenu(expanded = showThemes, onDismissRequest = { showThemes = false }) {
+                            palettes.keys.forEach { name -> DropdownMenuItem(onClick = { themeName = name; applyPalette(name); prefs.put("theme", name); showThemes = false }) { Text(name) } }
+                        }
+                    }
+                    Spacer(Modifier.width(10.dp))
                     OutlinedTextField(value = query, onValueChange = { query = it }, placeholder = { Text("جست‌وجوی آهنگ...") },
                         singleLine = true, modifier = Modifier.width(250.dp),
                         colors = TextFieldDefaults.outlinedTextFieldColors(textColor = Color.White, cursorColor = cyan,
-                            focusedBorderColor = cyan, unfocusedBorderColor = Color(0xFF34415A), placeholderColor = muted))
+                            focusedBorderColor = cyan, unfocusedBorderColor = surface2, placeholderColor = muted))
                 }
                 Spacer(Modifier.height(24.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -203,13 +228,13 @@ private fun NovaApp() {
                     Text("پوشه", Modifier.width(170.dp), color = muted, fontSize = 11.sp)
                     Text("فرمت", Modifier.width(65.dp), color = muted, fontSize = 11.sp)
                 }
-                LazyColumn(Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).background(Color(0x66121A2B)).padding(8.dp)) {
+                LazyColumn(Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).background(panel).padding(8.dp)) {
                     itemsIndexed(visible) { _, indexed ->
                         val index = indexed.index
                         val track = indexed.value
                         val active = selected == index
                         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
-                            .background(if (active) Color(0xFF23334A) else Color.Transparent)
+                            .background(if (active) surface2 else Color.Transparent)
                             .clickable { selected = index; player.play(track.file) }
                             .padding(horizontal = 12.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                             Box(Modifier.size(34.dp).clip(RoundedCornerShape(10.dp))
@@ -218,7 +243,7 @@ private fun NovaApp() {
                             }
                             Spacer(Modifier.width(12.dp))
                             Column(Modifier.weight(1f)) {
-                                Text(track.title, color = if (active) cyan else Color.White, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                                Text(track.title, color = if (active) cyan else if (themeName == "روشن و برفی") Color(0xFF172033) else Color.White, fontWeight = FontWeight.SemiBold, maxLines = 1)
                                 Text(track.artist, color = muted, fontSize = 11.sp)
                             }
                             Text(track.artist.take(20), Modifier.width(170.dp), color = muted, fontSize = 11.sp, maxLines = 1)
@@ -234,7 +259,7 @@ private fun NovaApp() {
                     if (visible.isEmpty()) item {
                         Column(Modifier.fillMaxWidth().padding(40.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                             Text("♫", color = violet, fontSize = 38.sp)
-                            Text(if (tracks.isEmpty()) "برای شروع، یک پوشه موسیقی انتخاب کن" else "آهنگی پیدا نشد", color = Color.White)
+                            Text(if (tracks.isEmpty()) "برای شروع، یک پوشه موسیقی انتخاب کن" else "آهنگی پیدا نشد", color = if (bg.red > 0.7f) Color(0xFF172033) else Color.White)
                             Text("MP3 ،WAV و AIFF پشتیبانی می‌شوند", color = muted, fontSize = 11.sp)
                         }
                     }
@@ -260,12 +285,12 @@ private class NovaAppMarker
 @Composable
 private fun StatCard(label: String, value: String, symbol: String, modifier: Modifier = Modifier) {
     Row(modifier.clip(RoundedCornerShape(18.dp)).background(panel).padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(42.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFF26334B)), Alignment.Center) {
+        Box(Modifier.size(42.dp).clip(RoundedCornerShape(14.dp)).background(surface2), Alignment.Center) {
             Text(symbol, color = cyan, fontSize = 22.sp)
         }
         Spacer(Modifier.width(12.dp))
         Column {
-            Text(value, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+            Text(value, color = if (bg.red > 0.7f) Color(0xFF172033) else Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
             Text(label, color = muted, fontSize = 11.sp)
         }
     }
@@ -281,7 +306,7 @@ private fun PlayerBar(title: String, artist: String, playing: Boolean, position:
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(title, color = Color.White, fontWeight = FontWeight.Bold, maxLines = 1)
+                Text(title, color = if (bg.red > 0.7f) Color(0xFF172033) else Color.White, fontWeight = FontWeight.Bold, maxLines = 1)
                 Text(artist, color = muted, fontSize = 11.sp)
             }
             IconButton(onClick = onPrevious) { Text("|◀", color = Color.White, fontSize = 18.sp) }
