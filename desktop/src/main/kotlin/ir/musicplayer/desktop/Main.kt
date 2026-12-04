@@ -189,6 +189,17 @@ private fun NovaApp() {
         favorites.addAll(prefs.get("favorites", "").split("|").filter { it.isNotBlank() })
         themeName = prefs.get("theme", "بنفش کهکشانی")
         applyPalette(themeName)
+        val savedFolder = prefs.get("folder", "")
+        if (savedFolder.isNotBlank()) {
+            val savedDir = File(savedFolder)
+            if (savedDir.isDirectory) {
+                val restored = savedDir.walkTopDown()
+                    .filter { it.isFile && it.canRead() && it.extension.lowercase() in setOf("mp3", "wav", "aiff", "aif") }
+                    .map { Track(it) }.sortedBy { it.title.lowercase() }.toList()
+                tracks.addAll(restored)
+                folder = savedFolder
+            }
+        }
     }
     LaunchedEffect(player) { while (true) { player.tick(); delay(300) } }
     fun chooseFolder() {
@@ -198,9 +209,14 @@ private fun NovaApp() {
         }
         if (chooser.showOpenDialog(null) == javax.swing.JFileChooser.APPROVE_OPTION) {
             val dir = chooser.selectedFile
-            val found = dir.walkTopDown().filter { it.isFile && it.extension.lowercase() in setOf("mp3", "wav", "aiff", "aif") && it.canRead() }
-                .map { Track(it) }.toList()
-            tracks.clear(); tracks.addAll(found); folder = dir.absolutePath; selected = -1
+            val found = dir.walkTopDown()
+                .filter { it.isFile && it.canRead() && it.extension.lowercase() in setOf("mp3", "wav", "aiff", "aif") }
+                .map { Track(it) }.sortedBy { it.title.lowercase() }.toList()
+            tracks.clear(); tracks.addAll(found)
+            folder = dir.absolutePath
+            prefs.put("folder", dir.absolutePath)
+            selected = -1
+            player.stop()
         }
     }
     val visible = tracks.withIndex().filter { (_, t) ->
