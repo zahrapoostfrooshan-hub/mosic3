@@ -75,7 +75,7 @@ class Player {
         } catch (_: Exception) { }
     }
 
-    fun setVolume(value: Float) {
+    fun updateVolume(value: Float) {
         volume = value.coerceIn(0f, 1f)
         clip?.let(::applyVolume)
     }
@@ -344,7 +344,7 @@ private fun NovaApp() {
                     Spacer(Modifier.height(8.dp))
                     Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.CenterVertically) {
                         Text("🔈", color=muted, fontSize=15.sp)
-                        Slider(value=player.volume, onValueChange={player.setVolume(it)},
+                        Slider(value=player.volume, onValueChange={player.updateVolume(it)},
                             modifier=Modifier.width(130.dp).padding(horizontal=8.dp),
                             colors=SliderDefaults.colors(thumbColor=Color.White, activeTrackColor=violet, inactiveTrackColor=surface2))
                         Text("🔊", color=muted, fontSize=15.sp)
