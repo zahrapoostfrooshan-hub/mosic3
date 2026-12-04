@@ -330,7 +330,7 @@ private fun NovaApp() {
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.Center, verticalAlignment=Alignment.CenterVertically) {
                         IconButton(onClick={shuffle=!shuffle}) { Text("⤨", color=if(shuffle) violet else muted, fontSize=25.sp) }
-                        IconButton(onClick={previousTrack}) { Text("◀|", color=mainText, fontSize=25.sp) }
+                        IconButton(onClick={previousTrack()}) { Text("◀|", color=mainText, fontSize=25.sp) }
                         Box(Modifier.padding(horizontal=14.dp).size(76.dp).clip(CircleShape)
                             .background(Brush.linearGradient(listOf(violet, Color(0xFF4C20C7))))
                             .border(3.dp, Color.White.copy(alpha=.75f), CircleShape).clickable {
@@ -338,7 +338,7 @@ private fun NovaApp() {
                             }, Alignment.Center) {
                             Text(if(player.playing) "Ⅱ" else "▶", color=Color.White, fontSize=34.sp, fontWeight=FontWeight.Bold)
                         }
-                        IconButton(onClick={nextTrack}) { Text("|▶", color=mainText, fontSize=25.sp) }
+                        IconButton(onClick={nextTrack()}) { Text("|▶", color=mainText, fontSize=25.sp) }
                         IconButton(onClick={repeat=!repeat}) { Text("⟳", color=if(repeat) violet else muted, fontSize=25.sp) }
                     }
                     Spacer(Modifier.height(8.dp))
