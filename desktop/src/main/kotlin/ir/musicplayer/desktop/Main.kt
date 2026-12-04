@@ -58,6 +58,26 @@ class Player {
         private set
     var error by mutableStateOf<String?>(null)
         private set
+    var finished by mutableStateOf(false)
+        private set
+    var volume by mutableFloatStateOf(0.78f)
+        private set
+
+    private fun applyVolume(audio: Clip) {
+        try {
+            if (audio.isControlSupported(FloatControl.Type.MASTER_GAIN)) {
+                val control = audio.getControl(FloatControl.Type.MASTER_GAIN) as FloatControl
+                val gain = if (volume <= 0.001f) control.minimum else
+                    (20f * kotlin.math.log10(volume)).coerceIn(control.minimum, control.maximum)
+                control.value = gain
+            }
+        } catch (_: Exception) { }
+    }
+
+    fun setVolume(value: Float) {
+        volume = value.coerceIn(0f, 1f)
+        clip?.let(::applyVolume)
+    }
 
     fun play(file: File) {
         stop()
@@ -71,12 +91,15 @@ class Player {
             source.close()
             pcm.close()
             clip = audio
+            applyVolume(audio)
+            finished = false
             duration = audio.microsecondLength
             position = 0L
             audio.addLineListener { event ->
                 if (event.type == LineEvent.Type.STOP && audio.microsecondPosition >= audio.microsecondLength - 100_000) {
                     playing = false
                     position = duration
+                    finished = true
                 }
             }
             audio.start()
@@ -100,6 +123,7 @@ class Player {
         clip?.let { it.stop(); it.close() }
         clip = null
         playing = false
+        finished = false
         position = 0L
         duration = 0L
     }
@@ -134,6 +158,33 @@ private fun NovaApp() {
     var shuffle by remember { mutableStateOf(false) }
     var repeat by remember { mutableStateOf(false) }
 
+    fun playAt(index: Int) {
+        if (tracks.isEmpty()) return
+        val safeIndex = index.coerceIn(0, tracks.lastIndex)
+        selected = safeIndex
+        player.play(tracks[safeIndex].file)
+    }
+    fun nextTrack() {
+        if (tracks.isEmpty()) return
+        val target = when {
+            shuffle && tracks.size > 1 -> tracks.indices.filter { it != selected }.random()
+            selected < 0 -> 0
+            else -> (selected + 1) % tracks.size
+        }
+        playAt(target)
+    }
+    fun previousTrack() {
+        if (tracks.isEmpty()) return
+        if (player.position > 3_000_000L) player.seek(0L)
+        else playAt(if (selected <= 0) tracks.lastIndex else selected - 1)
+    }
+
+    LaunchedEffect(player.finished) {
+        if (player.finished && tracks.isNotEmpty()) {
+            if (repeat && selected in tracks.indices) playAt(selected) else nextTrack()
+        }
+    }
+
     LaunchedEffect(Unit) {
         favorites.addAll(prefs.get("favorites", "").split("|").filter { it.isNotBlank() })
         themeName = prefs.get("theme", "بنفش کهکشانی")
@@ -147,7 +198,7 @@ private fun NovaApp() {
         }
         if (chooser.showOpenDialog(null) == javax.swing.JFileChooser.APPROVE_OPTION) {
             val dir = chooser.selectedFile
-            val found = dir.walkTopDown().filter { it.isFile && it.extension.lowercase() in setOf("mp3", "wav", "aiff", "aif") }
+            val found = dir.walkTopDown().filter { it.isFile && it.extension.lowercase() in setOf("mp3", "wav", "aiff", "aif") && it.canRead() }
                 .map { Track(it) }.toList()
             tracks.clear(); tracks.addAll(found); folder = dir.absolutePath; selected = -1
         }
@@ -257,17 +308,25 @@ private fun NovaApp() {
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.Center, verticalAlignment=Alignment.CenterVertically) {
                         IconButton(onClick={shuffle=!shuffle}) { Text("⤨", color=if(shuffle) violet else muted, fontSize=25.sp) }
-                        IconButton(onClick={if(tracks.isNotEmpty()){selected=if(selected<=0) tracks.lastIndex else selected-1;player.play(tracks[selected].file)}}) { Text("◀|", color=mainText, fontSize=25.sp) }
+                        IconButton(onClick={previousTrack}) { Text("◀|", color=mainText, fontSize=25.sp) }
                         Box(Modifier.padding(horizontal=14.dp).size(76.dp).clip(CircleShape)
                             .background(Brush.linearGradient(listOf(violet, Color(0xFF4C20C7))))
-                            .border(3.dp, Color.White.copy(alpha=.75f), CircleShape).clickable { player.toggle() }, Alignment.Center) {
+                            .border(3.dp, Color.White.copy(alpha=.75f), CircleShape).clickable {
+                                if (current == null && tracks.isNotEmpty()) playAt(0) else player.toggle()
+                            }, Alignment.Center) {
                             Text(if(player.playing) "Ⅱ" else "▶", color=Color.White, fontSize=34.sp, fontWeight=FontWeight.Bold)
                         }
-                        IconButton(onClick={if(tracks.isNotEmpty()){selected=if(selected>=tracks.lastIndex) 0 else selected+1;player.play(tracks[selected].file)}}) { Text("|▶", color=mainText, fontSize=25.sp) }
+                        IconButton(onClick={nextTrack}) { Text("|▶", color=mainText, fontSize=25.sp) }
                         IconButton(onClick={repeat=!repeat}) { Text("⟳", color=if(repeat) violet else muted, fontSize=25.sp) }
                     }
                     Spacer(Modifier.height(8.dp))
                     Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.CenterVertically) {
+                        Text("🔈", color=muted, fontSize=15.sp)
+                        Slider(value=player.volume, onValueChange={player.setVolume(it)},
+                            modifier=Modifier.width(130.dp).padding(horizontal=8.dp),
+                            colors=SliderDefaults.colors(thumbColor=Color.White, activeTrackColor=violet, inactiveTrackColor=surface2))
+                        Text("🔊", color=muted, fontSize=15.sp)
+                        Spacer(Modifier.width(12.dp))
                         IconButton(onClick={current?.let { val p=it.file.absolutePath; if(p in favorites) favorites.remove(p) else favorites.add(p); prefs.put("favorites",favorites.joinToString("|")) }}) {
                             Text(if(current?.file?.absolutePath?.let { it in favorites } == true) "♥" else "♡", color=violet, fontSize=30.sp)
                         }
@@ -304,7 +363,7 @@ private fun NovaApp() {
                             val active=selected==index
                             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp))
                                 .background(if(active) Brush.horizontalGradient(listOf(violet.copy(alpha=.45f),surface2)) else Brush.horizontalGradient(listOf(panel,panel)))
-                                .clickable{selected=index;player.play(track.file)}
+                                .clickable{playAt(index)}
                                 .padding(horizontal=9.dp, vertical=10.dp), verticalAlignment=Alignment.CenterVertically) {
                                 Box(Modifier.size(48.dp).clip(RoundedCornerShape(12.dp)).background(Brush.linearGradient(listOf(violet,Color(0xFF211044)))), Alignment.Center) {
                                     Text("♫", color=Color.White, fontSize=25.sp)
@@ -343,7 +402,7 @@ private fun NovaApp() {
                 Text(fmt(player.position) + " / " + fmt(player.duration), color=muted, fontSize=11.sp)
                 Spacer(Modifier.width(18.dp))
                 IconButton(onClick={player.toggle()}) { Text(if(player.playing) "Ⅱ" else "▶", color=violet, fontSize=22.sp) }
-                IconButton(onClick={if(tracks.isNotEmpty()){selected=if(selected>=tracks.lastIndex) 0 else selected+1;player.play(tracks[selected].file)}}) { Text("|▶", color=mainText, fontSize=19.sp) }
+                IconButton(onClick=nextTrack) { Text("|▶", color=mainText, fontSize=19.sp) }
             }
         }
     }
