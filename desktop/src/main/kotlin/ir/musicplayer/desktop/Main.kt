@@ -118,6 +118,7 @@ fun main() = application {
     }
 }
 
+
 @Composable
 private fun NovaApp() {
     val player = remember { Player() }
@@ -127,18 +128,18 @@ private fun NovaApp() {
     var selected by remember { mutableIntStateOf(-1) }
     var query by remember { mutableStateOf("") }
     var tab by remember { mutableStateOf("همه آهنگ‌ها") }
-    var folder by remember { mutableStateOf("هنوز پوشه‌ای انتخاب نشده") }
-    var themeName by remember { mutableStateOf("نئون اقیانوسی") }
+    var folder by remember { mutableStateOf("پوشه‌ای انتخاب نشده") }
+    var themeName by remember { mutableStateOf("بنفش کهکشانی") }
     var showThemes by remember { mutableStateOf(false) }
+    var shuffle by remember { mutableStateOf(false) }
+    var repeat by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         favorites.addAll(prefs.get("favorites", "").split("|").filter { it.isNotBlank() })
-        themeName = prefs.get("theme", "نئون اقیانوسی")
+        themeName = prefs.get("theme", "بنفش کهکشانی")
         applyPalette(themeName)
     }
-    LaunchedEffect(player) {
-        while (true) { player.tick(); delay(350) }
-    }
+    LaunchedEffect(player) { while (true) { player.tick(); delay(300) } }
     fun chooseFolder() {
         val chooser = javax.swing.JFileChooser().apply {
             fileSelectionMode = javax.swing.JFileChooser.DIRECTORIES_ONLY
@@ -148,133 +149,201 @@ private fun NovaApp() {
             val dir = chooser.selectedFile
             val found = dir.walkTopDown().filter { it.isFile && it.extension.lowercase() in setOf("mp3", "wav", "aiff", "aif") }
                 .map { Track(it) }.toList()
-            tracks.clear()
-            tracks.addAll(found)
-            folder = dir.absolutePath
-            selected = -1
+            tracks.clear(); tracks.addAll(found); folder = dir.absolutePath; selected = -1
         }
     }
     val visible = tracks.withIndex().filter { (_, t) ->
         (tab != "علاقه‌مندی‌ها" || t.file.absolutePath in favorites) &&
         (t.title.contains(query, true) || t.artist.contains(query, true))
     }
+    val current = tracks.getOrNull(selected)
+    val bright = bg.red > 0.7f
+    val mainText = if (bright) Color(0xFF182033) else Color.White
 
     Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(bg, surface2, bg)))) {
-        Row(Modifier.fillMaxSize().padding(22.dp), horizontalArrangement = Arrangement.spacedBy(18.dp)) {
-            Column(Modifier.width(220.dp).fillMaxHeight().clip(RoundedCornerShape(24.dp)).background(panel).padding(20.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Box(Modifier.size(42.dp).clip(RoundedCornerShape(14.dp)).background(Brush.linearGradient(listOf(cyan, violet))), Alignment.Center) {
-                        Text("N", color = bg, fontSize = 25.sp, fontWeight = FontWeight.Black)
+        Column(Modifier.fillMaxSize().padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(Modifier.width(218.dp).fillMaxHeight().clip(RoundedCornerShape(24.dp))
+                    .background(Brush.verticalGradient(listOf(panel, bg))).border(1.dp, violet.copy(alpha=.65f), RoundedCornerShape(24.dp))
+                    .padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Box(Modifier.size(132.dp).clip(RoundedCornerShape(32.dp))
+                        .background(Brush.radialGradient(listOf(violet, Color(0xFF3711A0), bg))), Alignment.Center) {
+                        Text("♫", color=Color.White, fontSize=76.sp, fontWeight=FontWeight.Black)
+                        Text("♛", color=Color(0xFFFFD16A), fontSize=34.sp, modifier=Modifier.align(Alignment.TopCenter).padding(top=2.dp))
                     }
-                    Column {
-                        Text("NOVA", color = if (themeName == "روشن و برفی") Color(0xFF172033) else Color.White, fontWeight = FontWeight.Black, fontSize = 20.sp)
-                        Text("MUSIC PLAYER", color = muted, fontSize = 9.sp, letterSpacing = 2.sp)
+                    Spacer(Modifier.height(8.dp))
+                    Text("Nova Music", color=mainText, fontSize=25.sp, fontWeight=FontWeight.Black)
+                    Text("FEEL THE MUSIC", color=muted, fontSize=10.sp, letterSpacing=2.sp)
+                    Spacer(Modifier.height(26.dp))
+                    listOf("خانه" to "⌂", "لیست پخش" to "▤", "علاقه‌مندی‌ها" to "♡", "دانلودشده‌ها" to "⇩").forEachIndexed { i, pair ->
+                        val active = (i == 0 && tab == "همه آهنگ‌ها") || (i == 2 && tab == "علاقه‌مندی‌ها")
+                        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
+                            .background(if (active) Brush.horizontalGradient(listOf(violet, Color(0xFF4A43E8))) else Brush.horizontalGradient(listOf(panel, panel)))
+                            .clickable { tab = if (i == 2) "علاقه‌مندی‌ها" else "همه آهنگ‌ها" }
+                            .padding(horizontal=14.dp, vertical=13.dp), verticalAlignment=Alignment.CenterVertically) {
+                            Text(pair.second, color=Color.White, fontSize=23.sp)
+                            Spacer(Modifier.width(14.dp))
+                            Text(pair.first, color=if(active) Color.White else muted, fontWeight=if(active) FontWeight.Bold else FontWeight.Medium)
+                        }
+                        Spacer(Modifier.height(7.dp))
+                    }
+                    Spacer(Modifier.weight(1f))
+                    Box(Modifier.fillMaxWidth().height(64.dp).clip(RoundedCornerShape(16.dp))
+                        .background(Brush.verticalGradient(listOf(surface2, bg))), Alignment.Center) {
+                        Row(horizontalArrangement=Arrangement.spacedBy(5.dp), verticalAlignment=Alignment.Bottom) {
+                            intArrayOf(9,18,27,15,34,22,42,19,30,12,24,38,17,28,10).forEach { h ->
+                                Box(Modifier.width(7.dp).height(h.dp).clip(RoundedCornerShape(4.dp)).background(violet))
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    Text("Nova Music • Desktop", color=muted, fontSize=10.sp)
+                    Text("پوشه: " + folder.substringAfterLast(File.separator).take(22), color=muted, fontSize=9.sp, maxLines=1)
+                    Spacer(Modifier.height(8.dp))
+                    Button(onClick=::chooseFolder, modifier=Modifier.fillMaxWidth(),
+                        colors=ButtonDefaults.buttonColors(backgroundColor=violet, contentColor=Color.White),
+                        shape=RoundedCornerShape(13.dp)) { Text("＋ افزودن موسیقی", fontWeight=FontWeight.Bold) }
+                }
+
+                Column(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(24.dp))
+                    .background(Brush.verticalGradient(listOf(panel.copy(alpha=.92f), bg)))
+                    .border(1.dp, violet.copy(alpha=.45f), RoundedCornerShape(24.dp)).padding(22.dp),
+                    horizontalAlignment=Alignment.CenterHorizontally) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("اکنون در حال پخش", color=muted, fontSize=12.sp)
+                            Text(current?.title ?: "موسیقی را کشف کن", color=mainText, fontSize=25.sp, fontWeight=FontWeight.ExtraBold, maxLines=1)
+                        }
+                        Box {
+                            OutlinedButton(onClick={showThemes=true}, shape=RoundedCornerShape(12.dp), border=BorderStroke(1.dp, violet)) { Text("⚙ تم‌ها", color=violet) }
+                            DropdownMenu(expanded=showThemes, onDismissRequest={showThemes=false}) {
+                                palettes.keys.forEach { name ->
+                                    DropdownMenuItem(onClick={themeName=name;applyPalette(name);prefs.put("theme",name);showThemes=false}) { Text(name) }
+                                }
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(22.dp))
+                    Row(Modifier.fillMaxWidth().weight(1f), verticalAlignment=Alignment.CenterVertically, horizontalArrangement=Arrangement.Center) {
+                        Column(Modifier.weight(1f), horizontalAlignment=Alignment.CenterHorizontally) {
+                            Box(Modifier.fillMaxWidth(.92f).aspectRatio(1f).clip(RoundedCornerShape(28.dp))
+                                .background(Brush.radialGradient(listOf(Color(0xFF9D67FF), Color(0xFF35106F), bg)))
+                                .border(1.dp, violet.copy(alpha=.7f), RoundedCornerShape(28.dp)), Alignment.Center) {
+                                Column(horizontalAlignment=Alignment.CenterHorizontally) {
+                                    Text("♫", color=Color.White, fontSize=100.sp, fontWeight=FontWeight.Black)
+                                    Text("N O V A", color=Color.White.copy(alpha=.8f), fontSize=13.sp, letterSpacing=5.sp)
+                                }
+                            }
+                        }
+                        Spacer(Modifier.width(18.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(current?.title ?: "Dream Bigger", color=mainText, fontSize=30.sp, fontWeight=FontWeight.ExtraBold, maxLines=2)
+                            Spacer(Modifier.height(8.dp))
+                            Text(current?.artist ?: "هنرمند ناشناس", color=muted, fontSize=17.sp)
+                            Spacer(Modifier.height(20.dp))
+                            Surface(color=surface2, shape=RoundedCornerShape(30.dp)) {
+                                Text("♫   " + (current?.file?.extension?.uppercase() ?: "YOUR MUSIC"), color=violet, modifier=Modifier.padding(horizontal=16.dp, vertical=9.dp), fontSize=12.sp)
+                            }
+                            Spacer(Modifier.height(18.dp))
+                            Text(if(current==null) "برای شروع، پوشه موسیقی را اضافه کن" else "در حال پخش از کتابخانه محلی", color=muted, fontSize=11.sp)
+                        }
+                    }
+                    Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.CenterVertically) {
+                        Text(fmt(player.position), color=mainText, fontSize=12.sp)
+                        Slider(value=if(player.duration>0) player.position.toFloat().coerceIn(0f,player.duration.toFloat())/player.duration else 0f,
+                            onValueChange={player.seek((it*player.duration).toLong())}, modifier=Modifier.weight(1f).padding(horizontal=10.dp),
+                            colors=SliderDefaults.colors(thumbColor=Color.White, activeTrackColor=violet, inactiveTrackColor=surface2))
+                        Text(fmt(player.duration), color=mainText, fontSize=12.sp)
+                    }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.Center, verticalAlignment=Alignment.CenterVertically) {
+                        IconButton(onClick={shuffle=!shuffle}) { Text("⤨", color=if(shuffle) violet else muted, fontSize=25.sp) }
+                        IconButton(onClick={if(tracks.isNotEmpty()){selected=if(selected<=0) tracks.lastIndex else selected-1;player.play(tracks[selected].file)}}) { Text("◀|", color=mainText, fontSize=25.sp) }
+                        Box(Modifier.padding(horizontal=14.dp).size(76.dp).clip(CircleShape)
+                            .background(Brush.linearGradient(listOf(violet, Color(0xFF4C20C7))))
+                            .border(3.dp, Color.White.copy(alpha=.75f), CircleShape).clickable { player.toggle() }, Alignment.Center) {
+                            Text(if(player.playing) "Ⅱ" else "▶", color=Color.White, fontSize=34.sp, fontWeight=FontWeight.Bold)
+                        }
+                        IconButton(onClick={if(tracks.isNotEmpty()){selected=if(selected>=tracks.lastIndex) 0 else selected+1;player.play(tracks[selected].file)}}) { Text("|▶", color=mainText, fontSize=25.sp) }
+                        IconButton(onClick={repeat=!repeat}) { Text("⟳", color=if(repeat) violet else muted, fontSize=25.sp) }
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.CenterVertically) {
+                        IconButton(onClick={current?.let { val p=it.file.absolutePath; if(p in favorites) favorites.remove(p) else favorites.add(p); prefs.put("favorites",favorites.joinToString("|")) }}) {
+                            Text(if(current?.file?.absolutePath in favorites) "♥" else "♡", color=violet, fontSize=30.sp)
+                        }
+                        Text("کنترل پخش", color=muted, fontSize=11.sp)
+                        Spacer(Modifier.weight(1f))
+                        Text("تم فعال: " + themeName, color=muted, fontSize=10.sp)
+                    }
+                    player.error?.let { Text(it, color=Color(0xFFFF7777), fontSize=11.sp) }
+                }
+
+                Column(Modifier.width(350.dp).fillMaxHeight().clip(RoundedCornerShape(24.dp))
+                    .background(panel.copy(alpha=.94f)).border(1.dp, violet.copy(alpha=.5f), RoundedCornerShape(24.dp))
+                    .padding(16.dp)) {
+                    OutlinedTextField(value=query, onValueChange={query=it}, placeholder={Text("جستجو در آهنگ‌ها...")},
+                        singleLine=true, modifier=Modifier.fillMaxWidth(),
+                        colors=TextFieldDefaults.outlinedTextFieldColors(textColor=mainText, cursorColor=violet,
+                            focusedBorderColor=violet, unfocusedBorderColor=surface2, placeholderColor=muted))
+                    Spacer(Modifier.height(14.dp))
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.SpaceBetween, verticalAlignment=Alignment.CenterVertically) {
+                        Text("همه آهنگ‌ها", color=if(tab=="همه آهنگ‌ها") violet else muted, modifier=Modifier.clickable{tab="همه آهنگ‌ها"}, fontWeight=FontWeight.Bold, fontSize=12.sp)
+                        Text("علاقه‌مندی‌ها ♡", color=if(tab=="علاقه‌مندی‌ها") violet else muted, modifier=Modifier.clickable{tab="علاقه‌مندی‌ها"}, fontSize=12.sp)
+                    }
+                    Spacer(Modifier.height(14.dp))
+                    Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.CenterVertically) {
+                        Text("لیست پخش", color=mainText, fontSize=19.sp, fontWeight=FontWeight.Bold)
+                        Spacer(Modifier.weight(1f))
+                        Text(visible.size.toString() + " آهنگ", color=muted, fontSize=11.sp)
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    LazyColumn(Modifier.weight(1f), verticalArrangement=Arrangement.spacedBy(5.dp)) {
+                        itemsIndexed(visible) { _, indexed ->
+                            val index=indexed.index
+                            val track=indexed.value
+                            val active=selected==index
+                            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp))
+                                .background(if(active) Brush.horizontalGradient(listOf(violet.copy(alpha=.45f),surface2)) else Brush.horizontalGradient(listOf(panel,panel)))
+                                .clickable{selected=index;player.play(track.file)}
+                                .padding(horizontal=9.dp, vertical=10.dp), verticalAlignment=Alignment.CenterVertically) {
+                                Box(Modifier.size(48.dp).clip(RoundedCornerShape(12.dp)).background(Brush.linearGradient(listOf(violet,Color(0xFF211044)))), Alignment.Center) {
+                                    Text("♫", color=Color.White, fontSize=25.sp)
+                                }
+                                Spacer(Modifier.width(10.dp))
+                                Column(Modifier.weight(1f)) {
+                                    Text(track.title, color=if(bright) Color(0xFF182033) else Color.White, fontWeight=FontWeight.SemiBold, maxLines=1, fontSize=13.sp)
+                                    Text(track.artist, color=muted, maxLines=1, fontSize=10.sp)
+                                }
+                                Text(if(active) "▮▮" else "•••", color=violet, fontSize=13.sp)
+                            }
+                        }
+                        if(visible.isEmpty()) item {
+                            Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment=Alignment.CenterHorizontally) {
+                                Text("♫", color=violet, fontSize=40.sp)
+                                Text("هنوز آهنگی اینجا نیست", color=mainText, fontSize=13.sp)
+                                Text("از دکمه افزودن موسیقی استفاده کن", color=muted, fontSize=10.sp)
+                            }
+                        }
                     }
                 }
-                Spacer(Modifier.height(38.dp))
-                Text("کتابخانه", color = muted, fontSize = 12.sp)
-                Spacer(Modifier.height(12.dp))
-                listOf("همه آهنگ‌ها", "علاقه‌مندی‌ها").forEach { item ->
-                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
-                        .background(if (tab == item) surface2 else Color.Transparent)
-                        .clickable { tab = item }.padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(if (item == "همه آهنگ‌ها") "♫" else "♡", color = cyan, fontSize = 19.sp)
-                        Spacer(Modifier.width(12.dp))
-                        Text(item, color = if (tab == item) Color.White else muted, fontWeight = FontWeight.Medium)
-                    }
-                    Spacer(Modifier.height(6.dp))
-                }
-                Spacer(Modifier.weight(1f))
-                Text("پوشه موسیقی", color = muted, fontSize = 11.sp)
-                Text(folder, color = Color.White, fontSize = 10.sp, maxLines = 3)
-                Spacer(Modifier.height(12.dp))
-                Button(onClick = ::chooseFolder, colors = ButtonDefaults.buttonColors(backgroundColor = cyan, contentColor = if (themeName == "روشن و برفی") Color.White else bg),
-                    shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) { Text("＋ افزودن پوشه", fontWeight = FontWeight.Bold) }
             }
 
-            Column(Modifier.weight(1f).fillMaxHeight()) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("کتابخانه موسیقی", color = if (themeName == "روشن و برفی") Color(0xFF172033) else Color.White, fontSize = 29.sp, fontWeight = FontWeight.ExtraBold)
-                        Text("تمام موسیقی‌ها، با حال‌وهوای دلخواه تو", color = muted, fontSize = 12.sp)
-                    }
-                    Box {
-                        OutlinedButton(onClick = { showThemes = true }, shape = RoundedCornerShape(14.dp), border = BorderStroke(1.dp, cyan)) { Text("◈  پوسته: $themeName", color = cyan, fontSize = 11.sp) }
-                        DropdownMenu(expanded = showThemes, onDismissRequest = { showThemes = false }) {
-                            palettes.keys.forEach { name -> DropdownMenuItem(onClick = { themeName = name; applyPalette(name); prefs.put("theme", name); showThemes = false }) { Text(name) } }
-                        }
-                    }
-                    Spacer(Modifier.width(10.dp))
-                    OutlinedTextField(value = query, onValueChange = { query = it }, placeholder = { Text("جست‌وجوی آهنگ...") },
-                        singleLine = true, modifier = Modifier.width(250.dp),
-                        colors = TextFieldDefaults.outlinedTextFieldColors(textColor = Color.White, cursorColor = cyan,
-                            focusedBorderColor = cyan, unfocusedBorderColor = surface2, placeholderColor = muted))
+            Row(Modifier.fillMaxWidth().height(84.dp).clip(RoundedCornerShape(22.dp))
+                .background(panel).border(1.dp, violet.copy(alpha=.6f), RoundedCornerShape(22.dp))
+                .padding(horizontal=18.dp), verticalAlignment=Alignment.CenterVertically) {
+                Box(Modifier.size(54.dp).clip(RoundedCornerShape(13.dp)).background(Brush.linearGradient(listOf(violet,Color(0xFF27104E)))), Alignment.Center) {
+                    Text("♫", color=Color.White, fontSize=28.sp)
                 }
-                Spacer(Modifier.height(24.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    StatCard("تعداد آهنگ‌ها", tracks.size.toString(), "♫", Modifier.weight(1f))
-                    StatCard("علاقه‌مندی‌ها", favorites.size.toString(), "♡", Modifier.weight(1f))
-                    StatCard("وضعیت پخش", if (player.playing) "در حال پخش" else "آماده", "◉", Modifier.weight(1f))
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.width(190.dp)) {
+                    Text(current?.title ?: "Nova Music", color=mainText, fontWeight=FontWeight.Bold, maxLines=1)
+                    Text(current?.artist ?: "آماده پخش", color=muted, fontSize=11.sp, maxLines=1)
                 }
-                Spacer(Modifier.height(22.dp))
-                Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("فهرست پخش", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                    Spacer(Modifier.weight(1f))
-                    Text("${visible.size} آهنگ", color = muted, fontSize = 12.sp)
-                }
-                Spacer(Modifier.height(10.dp))
-                Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
-                    Text("عنوان", Modifier.weight(1f), color = muted, fontSize = 11.sp)
-                    Text("پوشه", Modifier.width(170.dp), color = muted, fontSize = 11.sp)
-                    Text("فرمت", Modifier.width(65.dp), color = muted, fontSize = 11.sp)
-                }
-                LazyColumn(Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).background(panel).padding(8.dp)) {
-                    itemsIndexed(visible) { _, indexed ->
-                        val index = indexed.index
-                        val track = indexed.value
-                        val active = selected == index
-                        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
-                            .background(if (active) surface2 else Color.Transparent)
-                            .clickable { selected = index; player.play(track.file) }
-                            .padding(horizontal = 12.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Box(Modifier.size(34.dp).clip(RoundedCornerShape(10.dp))
-                                .background(Brush.linearGradient(listOf(violet, cyan))), Alignment.Center) {
-                                Text("♫", color = bg, fontSize = 18.sp)
-                            }
-                            Spacer(Modifier.width(12.dp))
-                            Column(Modifier.weight(1f)) {
-                                Text(track.title, color = if (active) cyan else if (themeName == "روشن و برفی") Color(0xFF172033) else Color.White, fontWeight = FontWeight.SemiBold, maxLines = 1)
-                                Text(track.artist, color = muted, fontSize = 11.sp)
-                            }
-                            Text(track.artist.take(20), Modifier.width(170.dp), color = muted, fontSize = 11.sp, maxLines = 1)
-                            Text(track.file.extension.uppercase(), Modifier.width(65.dp), color = muted, fontSize = 10.sp)
-                            Text(if (track.file.absolutePath in favorites) "♥" else "♡",
-                                Modifier.clickable {
-                                    val path = track.file.absolutePath
-                                    if (path in favorites) favorites.remove(path) else favorites.add(path)
-                                    prefs.put("favorites", favorites.joinToString("|"))
-                                }.padding(8.dp), color = if (track.file.absolutePath in favorites) cyan else muted, fontSize = 18.sp)
-                        }
-                    }
-                    if (visible.isEmpty()) item {
-                        Column(Modifier.fillMaxWidth().padding(40.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text("♫", color = violet, fontSize = 38.sp)
-                            Text(if (tracks.isEmpty()) "برای شروع، یک پوشه موسیقی انتخاب کن" else "آهنگی پیدا نشد", color = if (bg.red > 0.7f) Color(0xFF172033) else Color.White)
-                            Text("MP3 ،WAV و AIFF پشتیبانی می‌شوند", color = muted, fontSize = 11.sp)
-                        }
-                    }
-                }
-                Spacer(Modifier.height(14.dp))
-                PlayerBar(
-                    title = tracks.getOrNull(selected)?.title ?: "هنوز آهنگی انتخاب نشده",
-                    artist = tracks.getOrNull(selected)?.artist ?: "Nova Music",
-                    playing = player.playing, position = player.position, duration = player.duration,
-                    onToggle = { player.toggle() },
-                    onSeek = { player.seek(it) },
-                    onPrevious = { if (tracks.isNotEmpty()) { selected = if (selected <= 0) tracks.lastIndex else selected - 1; player.play(tracks[selected].file) } },
-                    onNext = { if (tracks.isNotEmpty()) { selected = if (selected >= tracks.lastIndex) 0 else selected + 1; player.play(tracks[selected].file) } }
-                )
-                player.error?.let { Text(it, color = Color(0xFFFF8B8B), fontSize = 11.sp, modifier = Modifier.padding(8.dp)) }
+                Text("〰〰〰〰〰〰〰〰〰", color=violet, fontSize=20.sp, modifier=Modifier.weight(1f), maxLines=1)
+                Text(fmt(player.position) + " / " + fmt(player.duration), color=muted, fontSize=11.sp)
+                Spacer(Modifier.width(18.dp))
+                IconButton(onClick={player.toggle()}) { Text(if(player.playing) "Ⅱ" else "▶", color=violet, fontSize=22.sp) }
+                IconButton(onClick={if(tracks.isNotEmpty()){selected=if(selected>=tracks.lastIndex) 0 else selected+1;player.play(tracks[selected].file)}}) { Text("|▶", color=mainText, fontSize=19.sp) }
             }
         }
     }
