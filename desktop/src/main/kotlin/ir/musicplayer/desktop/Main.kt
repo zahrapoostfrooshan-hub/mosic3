@@ -269,7 +269,7 @@ private fun NovaApp() {
                     Spacer(Modifier.height(8.dp))
                     Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.CenterVertically) {
                         IconButton(onClick={current?.let { val p=it.file.absolutePath; if(p in favorites) favorites.remove(p) else favorites.add(p); prefs.put("favorites",favorites.joinToString("|")) }}) {
-                            Text(if(current?.file?.absolutePath in favorites) "♥" else "♡", color=violet, fontSize=30.sp)
+                            Text(if(current?.file?.absolutePath?.let { it in favorites } == true) "♥" else "♡", color=violet, fontSize=30.sp)
                         }
                         Text("کنترل پخش", color=muted, fontSize=11.sp)
                         Spacer(Modifier.weight(1f))
