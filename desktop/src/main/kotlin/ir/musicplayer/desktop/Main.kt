@@ -424,7 +424,7 @@ private fun NovaApp() {
                 Text(fmt(player.position) + " / " + fmt(player.duration), color=muted, fontSize=11.sp)
                 Spacer(Modifier.width(18.dp))
                 IconButton(onClick={player.toggle()}) { Text(if(player.playing) "Ⅱ" else "▶", color=violet, fontSize=22.sp) }
-                IconButton(onClick=nextTrack) { Text("|▶", color=mainText, fontSize=19.sp) }
+                IconButton(onClick={ nextTrack() }) { Text("|▶", color=mainText, fontSize=19.sp) }
             }
         }
     }
